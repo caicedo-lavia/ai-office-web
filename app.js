@@ -943,7 +943,40 @@ function renderAgendas(agendas) {
         renderAgendas(data.agendas || []);
       } catch (err) { setStatus(err.message); }
     });
-    li.append(badge, title, pick, cycle);
+    const del = document.createElement("button");
+    del.type = "button";
+    del.className = "tool danger agenda-delete";
+    del.textContent = "🗑️";
+    del.title = "목록에서 지우기";
+    del.setAttribute("aria-label", `안건 「${agenda.title}」 목록에서 지우기`);
+    del.addEventListener("click", async () => {
+      if (!window.confirm(
+        `「${agenda.title}」 안건을 목록에서 지울까요?\n` +
+        "대화 내용은 보존됩니다.")) return;
+      del.disabled = true;
+      try {
+        const data = await api("/api/chat/agenda/delete", {
+          method: "POST",
+          body: JSON.stringify({ id: agenda.id }),
+        });
+        const wasOpen = agenda.id === selectedAgendaId;
+        if (wasOpen) {
+          // 열려 있던 안건을 지우면 일반 대화 화면으로 전환
+          selectedAgendaId = null;
+          sessionStorage.removeItem("ai-office-agenda");
+          clearReplyTarget();
+        }
+        renderAgendas(data.agendas || []);
+        refreshFeed();
+        setStatus(wasOpen
+          ? "안건을 목록에서 지우고 일반 대화로 돌아왔어요. 대화 내용은 보존돼요."
+          : "안건을 목록에서 지웠어요. 대화 내용은 보존돼요.");
+      } catch (err) {
+        del.disabled = false;
+        setStatus(err.message);
+      }
+    });
+    li.append(badge, title, pick, cycle, del);
     list.appendChild(li);
   }
   const selected = agendas.find((a) => a.id === selectedAgendaId);

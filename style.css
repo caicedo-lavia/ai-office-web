@@ -332,6 +332,10 @@ button.tool.danger { background: var(--peach); border-color: var(--coral); }
 .agenda-status.waiting { background: var(--line); color: var(--muted); }
 .agenda-status.active { background: var(--sky); }
 .agenda-status.done { background: var(--mint); }
+button.tool.agenda-delete {
+  flex: none; padding: 5px 9px; line-height: 1;
+}
+button.tool.agenda-delete:hover { background: var(--coral); }
 #agenda-form { display: flex; gap: 8px; flex-wrap: wrap; }
 #agenda-input {
   flex: 1; min-width: 0; border: 1px solid var(--line);
